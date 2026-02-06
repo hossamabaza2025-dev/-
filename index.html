@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>تطبيق الموردين والعملاء</title>
+  <style>
+    body { font-family: Arial, sans-serif; direction: rtl; text-align: right; margin: 20px; background: #f0f0f0; }
+    h1, h2 { color: #333; }
+    input, select, button { margin: 5px 0; padding: 8px; width: 100%; }
+    .container { background: #fff; padding: 20px; border-radius: 10px; max-width: 500px; margin: auto; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    .section { margin-bottom: 30px; }
+    .list-item { border-bottom: 1px solid #ddd; padding: 5px 0; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>تطبيق الموردين والعملاء</h1>
+
+  <div class="section">
+    <h2>تسجيل مورد</h2>
+    <input type="text" id="supplierName" placeholder="اسم المورد">
+    <input type="text" id="supplierPhone" placeholder="رقم الهاتف">
+    <button onclick="addSupplier()">حفظ المورد</button>
+    <div id="suppliersList"></div>
+  </div>
+
+  <div class="section">
+    <h2>إضافة منتج</h2>
+    <select id="supplierSelect"></select>
+    <input type="text" id="productName" placeholder="اسم المنتج">
+    <input type="number" id="productPrice" placeholder="السعر">
+    <input type="number" id="productQuantity" placeholder="الكمية">
+    <button onclick="addProduct()">إضافة المنتج</button>
+    <div id="productsList"></div>
+  </div>
+
+  <div class="section">
+    <h2>تسجيل عميل</h2>
+    <input type="text" id="customerName" placeholder="اسم العميل">
+    <input type="text" id="customerPhone" placeholder="رقم الهاتف">
+    <button onclick="addCustomer()">حفظ العميل</button>
+    <div id="customersList"></div>
+  </div>
+
+  <div class="section">
+    <h2>تقديم طلب</h2>
+    <select id="customerSelect"></select>
+    <select id="productSelect"></select>
+    <input type="number" id="orderQuantity" placeholder="الكمية المطلوبة">
+    <button onclick="addOrder()">إرسال الطلب</button>
+    <div id="ordersList"></div>
+  </div>
+
+</div>
+
+<script>
+  let suppliers = JSON.parse(localStorage.getItem('suppliers')) || [];
+  let customers = JSON.parse(localStorage.getItem('customers')) || [];
+  let products = JSON.parse(localStorage.getItem('products')) || [];
+  let orders = JSON.parse(localStorage.getItem('orders')) || [];
+
+  function saveData() {
+    localStorage.setItem('suppliers', JSON.stringify(suppliers));
+    localStorage.setItem('customers', JSON.stringify(customers));
+    localStorage.setItem('products', JSON.stringify(products));
+    localStorage.setItem('orders', JSON.stringify(orders));
+    updateUI();
+  }
+
+  function updateUI() {
+    document.getElementById('suppliersList').innerHTML = suppliers.map((s,i) => `<div class="list-item">${i+1}. ${s.name} - ${s.phone}</div>`).join('');
+    document.getElementById('supplierSelect').innerHTML = suppliers.map((s,i) => `<option value="${i}">${s.name}</option>`).join('');
+
+    document.getElementById('customersList').innerHTML = customers.map((c,i) => `<div class="list-item">${i+1}. ${c.name} - ${c.phone}</div>`).join('');
+    document.getElementById('customerSelect').innerHTML = customers.map((c,i) => `<option value="${i}">${c.name}</option>`).join('');
+
+    document.getElementById('productsList').innerHTML = products.map((p,i) => `<div class="list-item">${i+1}. ${p.name} - ${p.price} - ${p.quantity} (المورد: ${suppliers[p.supplier].name})</div>`).join('');
+    document.getElementById('productSelect').innerHTML = products.map((p,i) => `<option value="${i}">${p.name} - ${suppliers[p.supplier].name}</option>`).join('');
+
+    document.getElementById('ordersList').innerHTML = orders.map((o,i) => `<div class="list-item">${i+1}. العميل: ${customers[o.customer].name}, المنتج: ${products[o.product].name}, الكمية: ${o.quantity}</div>`).join('');
+  }
+
+  function addSupplier() {
+    let name = document.getElementById('supplierName').value;
+    let phone = document.getElementById('supplierPhone').value;
+    if(name && phone) { suppliers.push({name, phone}); saveData(); document.getElementById('supplierName').value=''; document.getElementById('supplierPhone').value=''; }
+  }
+
+  function addCustomer() {
+    let name = document.getElementById('customerName').value;
+    let phone = document.getElementById('customerPhone').value;
+    if(name && phone) { customers.push({name, phone}); saveData(); document.getElementById('customerName').value=''; document.getElementById('customerPhone').value=''; }
+  }
+
+  function addProduct() {
+    let supplier = document.getElementById('supplierSelect').value;
+    let name = document.getElementById('productName').value;
+    let price = document.getElementById('productPrice').value;
+    let quantity = document.getElementById('productQuantity').value;
+    if(name && price && quantity !== '') { products.push({supplier, name, price, quantity}); saveData(); document.getElementById('productName').value=''; document.getElementById('productPrice').value=''; document.getElementById('productQuantity').value=''; }
+  }
+
+  function addOrder() {
+    let customer = document.getElementById('customerSelect').value;
+    let product = document.getElementById('productSelect').value;
+    let quantity = document.getElementById('orderQuantity').value;
+    if(quantity !== '') { orders.push({customer, product, quantity}); saveData(); document.getElementById('orderQuantity').value=''; }
+  }
+
+  updateUI();
+</script>
+
+</body>
+</html>
